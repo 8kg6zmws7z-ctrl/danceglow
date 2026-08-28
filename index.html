@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111318">
+
+<title>DanceGlow</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #0f1117;
+    color: white;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    padding: 22px 18px 50px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 38px;
+    margin: 15px 0 5px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #aeb4c0;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: #191c24;
+    border: 1px solid #292e39;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.card h2 {
+    margin-top: 0;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    margin: 7px 0 12px;
+    border-radius: 12px;
+    border: 1px solid #363b47;
+    background: #101218;
+    color: white;
+    font-size: 17px;
+}
+
+button {
+    width: 100%;
+    border: 0;
+    border-radius: 13px;
+    padding: 15px;
+    font-size: 17px;
+    font-weight: 600;
+    background: #ff6fcf;
+    color: white;
+    margin-top: 5px;
+}
+
+button:active {
+    transform: scale(.98);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.stat {
+    background: #101218;
+    border-radius: 15px;
+    padding: 15px;
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.stat-label {
+    color: #9da4b2;
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.progress {
+    height: 18px;
+    background: #292e39;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 15px;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff6fcf, #a979ff);
+    transition: width .4s;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #292e39;
+    padding: 12px 0;
+}
+
+.history-item:last-child {
+    border-bottom: none;
+}
+
+.small {
+    color: #9da4b2;
+    font-size: 14px;
+}
+
+.empty {
+    color: #888f9c;
+    text-align: center;
+    padding: 10px;
+}
+
+.danger {
+    background: #272b34;
+    margin-top: 10px;
+}
+
+.success {
+    color: #73e6a0;
+}
+
+.goal {
+    color: #ff91d8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>✨ DanceGlow</h1>
+<div class="subtitle">Dance • Move • Glow • Progress</div>
+
+<div class="card">
+    <h2>🎯 Your Goal</h2>
+
+    <label>Starting weight</label>
+    <input id="startWeight" type="number" step="0.1" placeholder="Example: 200">
+
+    <label>Goal weight</label>
+    <input id="goalWeight" type="number" step="0.1" placeholder="Example: 150">
+
+    <button onclick="saveGoals()">Save Goal</button>
+</div>
+
+<div class="card">
+    <h2>📊 Your Progress</h2>
+
+    <div class="stats">
+
+        <div class="stat">
+            <div class="stat-number" id="currentWeight">--</div>
+            <div class="stat-label">Current Weight</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-number" id="weightLost">0</div>
+            <div class="stat-label">Weight Lost</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-number" id="remaining">--</div>
+            <div class="stat-label">To Goal</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-number" id="percentage">0%</div>
+            <div class="stat-label">Goal Progress</div>
+        </div>
+
+    </div>
+
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>⚖️ Weekly Weigh-In</h2>
+
+    <label>Today's weight</label>
+    <input id="weightInput" type="number" step="0.1" placeholder="Enter weight">
+
+    <button onclick="addWeight()">Save Weigh-In</button>
+</div>
+
+<div class="card">
+    <h2>💃 Just Dance</h2>
+
+    <label>Minutes danced</label>
+    <input id="danceMinutes" type="number" placeholder="Example: 30">
+
+    <button onclick="addDance()">Save Dance Session</button>
+
+    <div class="stats" style="margin-top:15px;">
+
+        <div class="stat">
+            <div class="stat-number" id="totalMinutes">0</div>
+            <div class="stat-label">Total Minutes</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-number" id="danceDays">0</div>
+            <div class="stat-label">Dance Sessions</div>
+        </div>
+
+    </div>
+</div>
+
+<div class="card">
+    <h2>📅 Weight History</h2>
+    <div id="history">
+        <div class="empty">No weigh-ins yet.</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>💃 Dance History</h2>
+    <div id="danceHistory">
+        <div class="empty">No dance sessions yet.</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>⚙️ Settings</h2>
+    <button class="danger" onclick="clearData()">Clear All Data</button>
+</div>
+
+</div>
+
+<script>
+
+let data = JSON.parse(localStorage.getItem("danceGlowData")) || {
+    startWeight: null,
+    goalWeight: null,
+    weights: [],
+    dances: []
+};
+
+function saveData() {
+    localStorage.setItem("danceGlowData", JSON.stringify(data));
+}
+
+function saveGoals() {
+
+    const start = parseFloat(document.getElementById("startWeight").value);
+    const goal = parseFloat(document.getElementById("goalWeight").value);
+
+    if (!start || !goal) {
+        alert("Please enter both weights.");
+        return;
+    }
+
+    data.startWeight = start;
+    data.goalWeight = goal;
+
+    saveData();
+    update();
+    alert("Goal saved! 💖");
+}
+
+function addWeight() {
+
+    const weight = parseFloat(document.getElementById("weightInput").value);
+
+    if (!weight) {
+        alert("Please enter your weight.");
+        return;
+    }
+
+    data.weights.push({
+        weight: weight,
+        date: new Date().toLocaleDateString()
+    });
+
+    saveData();
+
+    document.getElementById("weightInput").value = "";
+
+    update();
+}
+
+function addDance() {
+
+    const minutes = parseInt(document.getElementById("danceMinutes").value);
+
+    if (!minutes || minutes <= 0) {
+        alert("Please enter your dance time.");
+        return;
+    }
+
+    data.dances.push({
+        minutes: minutes,
+        date: new Date().toLocaleDateString()
+    });
+
+    saveData();
+
+    document.getElementById("danceMinutes").value = "";
+
+    update();
+}
+
+function update() {
+
+    if (data.startWeight) {
+        document.getElementById("startWeight").value = data.startWeight;
+    }
+
+    if (data.goalWeight) {
+        document.getElementById("goalWeight").value = data.goalWeight;
+    }
+
+    let current = null;
+
+    if (data.weights.length > 0) {
+        current = data.weights[data.weights.length - 1].weight;
+    }
+
+    if (current !== null) {
+
+        document.getElementById("currentWeight").textContent =
+            current.toFixed(1);
+
+        if (data.startWeight) {
+
+            let lost = data.startWeight - current;
+
+            document.getElementById("weightLost").textContent =
+                lost.toFixed(1);
+
+            if (data.goalWeight) {
+
+                let totalToLose =
+                    data.startWeight - data.goalWeight;
+
+                let progress =
+                    totalToLose > 0
+                    ? (lost / totalToLose) * 100
+                    : 0;
+
+                progress = Math.max(0, Math.min(100, progress));
+
+                document.getElementById("percentage").textContent =
+                    Math.round(progress) + "%";
+
+                document.getElementById("progressBar").style.width =
+                    progress + "%";
+
+                let remaining = current - data.goalWeight;
+
+                document.getElementById("remaining").textContent =
+                    remaining > 0
+                    ? remaining.toFixed(1)
+                    : "Goal! 🎉";
+            }
+        }
+    }
+
+    updateWeightHistory();
+    updateDanceHistory();
+}
+
+function updateWeightHistory() {
+
+    const box = document.getElementById("history");
+
+    if (data.weights.length === 0) {
+        box.innerHTML = '<div class="empty">No weigh-ins yet.</div>';
+        return;
+    }
+
+    box.innerHTML = "";
+
+    [...data.weights].reverse().forEach((item, index) => {
+
+        const div = document.createElement("div");
+        div.className = "history-item";
+
+        div.innerHTML = `
+            <div>
+                <strong>${item.weight.toFixed(1)} lbs</strong>
+                <div class="small">${item.date}</div>
+            </div>
+            <div class="success">✓</div>
+        `;
+
+        box.appendChild(div);
+    });
+}
+
+function updateDanceHistory() {
+
+    const box = document.getElementById("danceHistory");
+
+    if (data.dances.length === 0) {
+        box.innerHTML = '<div class="empty">No dance sessions yet.</div>';
+        return;
+    }
+
+    box.innerHTML = "";
+
+    [...data.dances].reverse().forEach(item => {
+
+        const div = document.createElement("div");
+        div.className = "history-item";
+
+        div.innerHTML = `
+            <div>
+                <strong>💃 ${item.minutes} minutes</strong>
+                <div class="small">${item.date}</div>
+            </div>
+        `;
+
+        box.appendChild(div);
+    });
+
+    const total = data.dances.reduce(
+        (sum, item) => sum + item.minutes, 0
+    );
+
+    document.getElementById("totalMinutes").textContent = total;
+
+    document.getElementById("danceDays").textContent =
+        data.dances.length;
+}
+
+function clearData() {
+
+    if (confirm("Are you sure you want to erase all DanceGlow data?")) {
+
+        localStorage.removeItem("danceGlowData");
+
+        data = {
+            startWeight: null,
+            goalWeight: null,
+            weights: [],
+            dances: []
+        };
+
+        update();
+    }
+}
+
+update();
+
+</script>
+
+</body>
+</html>
